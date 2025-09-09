@@ -1,0 +1,49 @@
+import json
+import random
+
+# Load questions from JSON
+def load_questions():
+    try:
+        with open("questions.json", "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        print("Error: questions.json not found!")
+        exit()
+
+def start_quiz():
+    questions = load_questions()
+    random.shuffle(questions)
+    
+    score = 0
+    total = len(questions)
+    
+    print("\nWelcome to the Quiz Game!\n")
+    
+    for i, q in enumerate(questions, start=1):
+        print(f"Q{i}. {q['question']}")
+        for idx, option in enumerate(q["options"], start=1):
+            print(f"{idx}. {option}")
+        
+        # Get user answer
+        try:
+            choice = int(input("Enter your choice (1-4): "))
+            if q["options"][choice - 1] == q["answer"]:
+                print("✅ Correct!\n")
+                score += 1
+            else:
+                print(f"❌ Wrong! Correct answer: {q['answer']}\n")
+        except (ValueError, IndexError):
+            print(f"❌ Invalid input! Correct answer: {q['answer']}\n")
+    
+    print(f"Your Score: {score}/{total}")
+    percentage = (score / total) * 100
+    print(f"Percentage: {percentage:.2f}%")
+    if percentage == 100:
+        print("🏆 Excellent!")
+    elif percentage >= 50:
+        print("👍 Good job!")
+    else:
+        print("📚 Keep practicing!")
+
+if __name__ == "__main__":
+    start_quiz()
